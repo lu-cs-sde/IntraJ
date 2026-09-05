@@ -11,7 +11,9 @@ def jarName    = tracing ? 'intraj-tracing.jar' : 'intraj.jar'
 
 def extraOpts = rootProject.extraOptions
 if (!project.hasProperty('evaluator') || !project.findProperty('evaluator').equals("BasicStacked")) {
-  extraOpts += "--dncConfig=${rootProject.file(rootProject.cacheConfigFile).absolutePath}"
+  if (!project.hasProperty('noDNC')) {
+    extraOpts += "--dncConfig=${rootProject.file(rootProject.cacheConfigFile).absolutePath}"
+  }
 }
 if (tracing) {
     extraOpts += "--tracing=${traceFlags}".toString()
