@@ -29,11 +29,11 @@ ext {
     jastaddTracingDefault = 'all'
 
     extraOptions = [ ]
-    if (project.hasProperty('collapseTrivialSCC')) {
-       extraOptions += [ '--collapseTrivialSCC=true' ]
+    if (project.hasProperty('pendingDependenciesCounting')) {
+       extraOptions += [ '--pendingDependenciesCounting=true' ]
     }
-    if (project.hasProperty('evaluator')) {
-       extraOptions += [ '--evaluator=' + findProperty('evaluator') ]
+    if (project.hasProperty('circularEvaluator')) {
+       extraOptions += [ '--circularEvaluator=' + findProperty('circularEvaluator') ]
     }
     if (project.hasProperty('cacheCycle')) {
        extraOptions += [ '--cacheCycle=' + findProperty('cacheCycle') ]

@@ -42,6 +42,7 @@ import java.util.LinkedHashSet;
 import java.util.Iterator;
 import java.util.HashMap;
 
+import org.extendj.ast.ASTState;
 import org.extendj.ast.Warning;
 import org.extendj.ast.CFGRoot;
 import org.extendj.ast.CompilationUnit;
@@ -57,7 +58,7 @@ import org.extendj.flow.utils.Utils;
  * Perform static semantic checks on a Java program.
  */
 public class IntraJ extends Frontend {
-    static final String INTRAJ_VERSION = "0.1.0-" + Provenance.INTRAJ_COMMIT;
+    static final String INTRAJ_VERSION = "0.1.1-" + Provenance.INTRAJ_COMMIT;
 
     static final Action HELP_ACTION = new HelpAction();
     static final Action ANALYSIS_ACTION = new AnalysisAction();
@@ -530,19 +531,43 @@ public class IntraJ extends Frontend {
      * Action: print detailed build provenance information
      */
     static class ProvenanceAction implements Action {
+        protected static void report(String subsystem, String property, String value) {
+            System.out.println(String.format("%-10s\t%-30s\t%s",
+                subsystem, property, value));
+        }
+
         @Override
         public int exec() {
-            System.out.println("IntraJ  \tversion    \t" + INTRAJ_VERSION);
-            System.out.println("IntraJ  \ttracing    \t" + Provenance.TRACING);
-            System.out.println("IntraJ  \tvariant    \t" + Provenance.INTRAJ_VARIANT);
-            System.out.println("IntraJ  \tcommit     \t" + Provenance.INTRAJ_COMMIT);
-            System.out.println("IntraJ  \tcommit-date\t" + Provenance.INTRAJ_COMMIT_DATE);
-            System.out.println("IntraJ  \tlog-format\tlong"); // long log format
-            System.out.println("ExtendJ \tcommit     \t" + Provenance.EXTENDJ_COMMIT);
-            System.out.println("IntraCFG\tcommit     \t" + Provenance.INTRACFG_COMMIT);
-            System.out.println("IntraJ  \tjar        \t" + Provenance.JASTADD2_JAR);
-            System.out.println("JastAdd2\tsha256     \t" + Provenance.JASTADD2_JAR_SHA256);
-            System.out.println("JastAdd2\toptions    \t" + Provenance.JASTADD2_OPTIONS);
+            report("IntraJ", "version",     INTRAJ_VERSION);
+            report("IntraJ", "tracing",     "" + Provenance.TRACING);
+            report("IntraJ", "variant",     Provenance.INTRAJ_VARIANT);
+            report("IntraJ", "commit",      Provenance.INTRAJ_COMMIT);
+            report("IntraJ", "commit-date", Provenance.INTRAJ_COMMIT_DATE);
+            report("IntraJ", "log-format", "long");
+
+            report("ExtendJ",  "commit",    Provenance.EXTENDJ_COMMIT);
+            report("IntraCFG", "commit",    Provenance.INTRACFG_COMMIT);
+
+            report("JastAdd2", "jar",     Provenance.JASTADD2_JAR);
+            report("JastAdd2", "sha256",  Provenance.JASTADD2_JAR);
+            report("JastAdd2", "version", ASTState.Config.version());
+            report("JastAdd2-cfg", "options", Provenance.JASTADD2_JAR);
+
+            // System.out.println("IntraJ  \tversion    \t" + INTRAJ_VERSION);
+            // System.out.println("IntraJ  \ttracing    \t" + Provenance.TRACING);
+            // System.out.println("IntraJ  \t
+            // System.out.println("IntraJ  \tcommit     \t" + Provenance.INTRAJ_COMMIT);
+            // System.out.println("IntraJ  \tcommit-date\t" + Provenance.INTRAJ_COMMIT_DATE);
+            // System.out.println("IntraJ  \tlog-format\tlong"); // long log format
+            // System.out.println("ExtendJ \tcommit     \t" + Provenance.EXTENDJ_COMMIT);
+            // System.out.println("IntraCFG\tcommit     \t" + Provenance.INTRACFG_COMMIT);
+            // System.out.println("IntraJ  \tjar        \t" + Provenance.JASTADD2_JAR);
+            // System.out.println("JastAdd2\tsha256     \t" + Provenance.JASTADD2_JAR_SHA256);
+            // System.out.println("JastAdd2\toptions    \t" + Provenance.JASTADD2_OPTIONS);
+            // System.out.println("JastAdd2\tversion    \t" + ASTState.Config.version());
+            for (java.util.Map.Entry<String, String> entry : ASTState.Config.all().entrySet()) {
+                report("JastAdd2-cfg", entry.getKey(), entry.getValue());
+            }
             return 0;
         }
     }
