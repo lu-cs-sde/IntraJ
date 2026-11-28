@@ -169,7 +169,7 @@ public
     SmallSet<CFGNode> res = new SmallSet().union(nextNodes());
     if (hasClose())
       res.add(getClose(0).firstNodes());
-    else if (!exceptions().isEmpty() && getEnclosingTry() != null) {
+    else if (getEnclosingTry() != null && !exceptions().isEmpty()) {
       res.add(UncheckedExceptions().firstNodes());
     }
     return res;

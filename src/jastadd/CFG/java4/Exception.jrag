@@ -27,6 +27,8 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
+import java.util.Set;
+import java.util.HashSet;
 
 aspect ExceptionJava4 {
   /* --- Exception --- */
@@ -143,17 +145,33 @@ aspect ExceptionJava4 {
     return SmallSet.<CFGNode>empty();
   }
 
-  syn Map<TypeDecl, SmallSet<CFGNode>> MethodAccess.exceptions() {
+  // [CR] Below is an attempt to improve performance through additional caching
+  cache MethodAccess.exceptions();
+  cache ClassInstanceExpr.exceptions();
+
+  /**
+   * All exceptions thrown in the body of this method
+   */
+  syn lazy Set<TypeDecl> MethodDecl.collectedBodyExceptions() {
+    Set<TypeDecl> tmp = new HashSet<>(4);
+    collectExceptions(tmp);
+    return tmp;
+  }
+
+  /**
+   * All exception handlers for an invocation of this method, indexed by TypeDecl.
+   *
+   * [CR] Should this be a parameterised attribute?
+   *      Only MethodAccess.succ() depends on the map itself
+   */
+  syn lazy Map<TypeDecl, SmallSet<CFGNode>> MethodAccess.exceptions() {
     Map<TypeDecl, SmallSet<CFGNode>> res = new LinkedHashMap();
     for (Access a : decl().getExceptions()) {
       res.put(a.type(), exceptionLookup(a.type()));
     }
-    Set<TypeDecl> tmp = new HashSet<>();
-    decl().collectExceptions(tmp);
-    for (TypeDecl a : tmp) {
+    for (TypeDecl a : decl().collectedBodyExceptions()) {
       res.put(a, exceptionLookup(a));
     }
-
     return res;
   }
 }
