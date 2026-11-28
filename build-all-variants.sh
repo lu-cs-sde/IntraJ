@@ -1,0 +1,42 @@
+#! /bin/bash
+
+if [[ x$1 == x ]]; then
+    echo "Usage: $0 <intrajace-version-tag>"
+    exit 1
+fi
+
+VTAG=$1
+
+function mv_with_name_from_props() {
+    JARFILE=$1
+    TEMPFILE=$(mktemp)
+    java -jar ${JARFILE} -buildinfo > ${TEMPFILE}
+    EV=$(grep circularEvaluator ${TEMPFILE} | awk '{print $3}')
+    PDC=$(grep pendingDependenciesCounting ${TEMPFILE} | awk '{print ($3 == "true")}')
+    CC=$(grep cacheCycle ${TEMPFILE} | awk '{print ($3 == "true")}')
+    DNC=$(grep dnc ${TEMPFILE} | awk '{print ($3 == "true")}')
+    OUTJAR=intrajace-${VTAG}-${EV}-DNC${DNC}-CC${CC}-PDC${PDC}.jar
+    cp ${JARFILE} ${OUTJAR}
+    printf "==== created: \033[32m%s\033[0m\n" ${OUTJAR}
+    mv ${JARFILE} ${OUTJAR}
+    rm ${TEMPFILE}
+}
+
+# DNC variants
+for e in RelaxedStacked TarjanOnStack; do
+    for c in true false; do
+        for p in "" "-PpendingDependenciesCounting=true"; do
+            ./gradlew clean jar -PcircularEvaluator=${e} -PcacheCycle=${c} $p test || exit 1
+            mv_with_name_from_props intraj.jar
+        done
+    done
+done
+# non-DNC variants
+for e in BasicStacked TarjanOnStack; do
+    for c in true false; do
+        for p in "" "-PpendingDependenciesCounting=true"; do
+            ./gradlew clean jar -PnoDNC=true -PcircularEvaluator=${e} -PcacheCycle=${c} $p test || exit 1
+            mv_with_name_from_props intraj.jar
+        done
+    done
+done
