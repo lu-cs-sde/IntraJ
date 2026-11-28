@@ -249,6 +249,11 @@ ext {
                 tasks.named('generateAst').configure {
                     inputs.property 'jastaddOptions', jastadd.jastaddOptions.join(' ')
                 }
+
+                tasks.named('generateParser').configure { t ->
+                    t.inputs.property 'beaverSwitchActions', false
+                    t.actions.add(t.actions.size() - 1, { t.args = t.args - '-w' } as Action)
+                }
             }
             sourceSets.test{
                 java{
