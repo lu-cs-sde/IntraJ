@@ -248,13 +248,6 @@ public
     return res;
   }
 
-  MethodAccess contributes {
-    if (hasClose())
-      getCloseList().collectContributions();
-    super.collectContributions();
-  }
-  to CFGNode.predColl();
-
   /* --- ClassInstanceExpr --- */
   syn boolean Access.isClassInstanceExpr() = false;
   eq ClassInstanceExpr.isClassInstanceExpr() = true;
@@ -306,13 +299,6 @@ public
   eq ClassInstanceExpr.getFinally(int index).nextNodes() =
       exceptions().get(((NTAFinallyBlock)getFinally(index)).type());
 
-  ClassInstanceExpr contributes {
-    if (hasClose())
-      getCloseList().collectContributions();
-    super.collectContributions();
-    }
-    to CFGNode.predColl();
-
     /* --- ThrowStmt --- */
 
     eq ThrowStmt.getExpr().nextNodes() {
@@ -321,13 +307,6 @@ public
       else
         return UncheckedExceptions().firstNodes();
     }
-
-    ThrowStmt contributes {
-      if (hasClose())
-        getCloseList().collectContributions();
-      super.collectContributions();
-    }
-    to CFGNode.predColl();
 
     /* --- ContinueStmt --- */
     eq ContinueStmt.firstNodes() {
@@ -339,13 +318,6 @@ public
         return targetStmt().nextContinue();
       }
     }
-
-    ContinueStmt contributes {
-      if (hasClose())
-        getCloseList().collectContributions();
-      super.collectContributions();
-    }
-    to CFGNode.predColl();
 
     /* --- ReturnStmt --- */
     eq ReturnStmt.firstNodes() {
@@ -370,13 +342,6 @@ public
       }
     }
 
-    ReturnStmt contributes {
-      if (hasClose())
-        getCloseList().collectContributions();
-      super.collectContributions();
-    }
-    to CFGNode.predColl();
-
     /* --- BreakStmt --- */
 
     eq BreakStmt.firstNodes() {
@@ -389,13 +354,6 @@ public
       else
         return targetStmt().nextNodes();
     }
-
-    BreakStmt contributes {
-      if (hasClose())
-        getCloseList().collectContributions();
-      super.collectContributions();
-    }
-    to CFGNode.predColl();
 
     /* --- ThrowsException --- */
 

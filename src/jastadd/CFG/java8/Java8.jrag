@@ -34,7 +34,7 @@
     LambdaExpr implements CFGRoot;
     LambdaBody implements CFGSupport;
     LambdaDefinition implements CFGNode;
-    
+
     eq ConstructorReference.firstNodes() = SmallSet.<CFGNode> singleton(this);
     eq MethodReference.firstNodes() =SmallSet.<CFGNode>singleton(this);
     eq ExprMethodReference.firstNodes() = getExpr().firstNodes();
@@ -53,7 +53,10 @@
    eq LambdaExpr.getChild().getLambda() = this;
    eq Program.getChild().getLambda() = null;
 
-   LambdaExpr contributes nta lambdaDefinition() to CFGNode.predColl();
-   LambdaExpr contributes nta entry() to CFGNode.predColl();
-   LambdaExpr contributes nta exit() to CFGNode.predColl();
- }
+  /**
+   * Predecessor relation.
+   */
+  inh CFGRoot LambdaExpr.enclosingCFGRoot();
+  // The lambda itself has to belong to the surrounding scope:
+  eq LambdaExpr.lambdaDefinition().enclosingCFGRoot() = this.enclosingCFGRoot();
+}

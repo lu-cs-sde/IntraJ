@@ -33,6 +33,9 @@ package org.extendj;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.PrintStream;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import org.extendj.IntraJ;
 import org.extendj.ast.CFGNode;
 import org.extendj.ast.CFGRoot;
@@ -50,6 +53,22 @@ public class CFGTests {
   public static final File TEST_DIRECTORY = new File("testfiles/CFG");
   private final String filename;
   public CFGTests(String testFile) { filename = testFile; }
+
+  protected static final String SEPARATOR = "--SEPARATOR--";
+
+  protected static String sortOutput(String output) {
+    StringBuffer result = new StringBuffer();
+    for (String component : output.split(SEPARATOR + "\n")) {
+      List<String> lines = Arrays.asList(component.split("\n"));
+      Collections.sort(lines);
+      for (String line: lines) {
+        result.append(line);
+        result.append('\n');
+      }
+      result.append('\n');
+    }
+    return result.toString();
+  }
 
   @Test
   public void runTest() throws Exception {
@@ -72,14 +91,16 @@ public class CFGTests {
       for (CFGRoot fun : program.CFGRoots()) {
         fun.entry().printSuccSets(outStream, nodes);
       }
-      outStream.println();
+        outStream.println(SEPARATOR);
       nodes = SmallSet.<CFGNode>mutable();
       for (CFGRoot fun : program.CFGRoots()) {
         fun.exit().printPredSets(outStream, nodes);
       }
 
+      String actual = sortOutput(baos.toString());
+
       UtilTest.compareOutput(
-          baos.toString(), new File(UtilTest.changeExtension(filename, ".out")),
+          actual, new File(UtilTest.changeExtension(filename, ".out")),
           new File(UtilTest.changeExtension(filename, ".expected")));
 
     } finally {
