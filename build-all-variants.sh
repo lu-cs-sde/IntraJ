@@ -5,6 +5,12 @@ if [[ x$1 == x ]]; then
     exit 1
 fi
 
+EXTRA_FLAGS""
+if [[ x$2 != x ]]; then
+    EXTRA_FLAGS="-PjastAddOptions=$2"
+    echo "Extra options: ${EXTRA_FLAGS}"
+fi
+
 VTAG=$1
 
 function mv_with_name_from_props() {
@@ -26,7 +32,8 @@ function mv_with_name_from_props() {
 for e in RelaxedStacked TarjanOnStack; do
     for c in true false; do
         for p in "" "-PpendingDependenciesCounting=true"; do
-            ./gradlew clean jar -PcircularEvaluator=${e} -PcacheCycle=${c} $p test || exit 1
+            echo BUILD: ./gradlew clean jar -PcircularEvaluator=${e} -PcacheCycle=${c} $p test
+            ./gradlew clean jar ${EXTRA_FLAGS} -PcircularEvaluator=${e} -PcacheCycle=${c} $p test || exit 1
             mv_with_name_from_props intraj.jar
         done
     done
@@ -35,7 +42,8 @@ done
 for e in BasicStacked TarjanOnStack; do
     for c in true false; do
         for p in "" "-PpendingDependenciesCounting=true"; do
-            ./gradlew clean jar -PnoDNC=true -PcircularEvaluator=${e} -PcacheCycle=${c} $p test || exit 1
+            echo BUILD: ./gradlew clean jar -PnoDNC=true -PcircularEvaluator=${e} -PcacheCycle=${c} $p test
+            ./gradlew clean jar ${EXTRA_FLAGS} -PnoDNC=true -PcircularEvaluator=${e} -PcacheCycle=${c} $p test || exit 1
             mv_with_name_from_props intraj.jar
         done
     done

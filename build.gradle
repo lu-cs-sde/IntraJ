@@ -38,6 +38,11 @@ ext {
     if (project.hasProperty('cacheCycle')) {
        extraOptions += [ '--cacheCycle=' + findProperty('cacheCycle') ]
     }
+    if (project.hasProperty('jastAddOptions')) {
+       extraOptions += findProperty('jastAddOptions').toString().split(',')
+                          .collect { it.trim() }.findAll { !it.isEmpty() }
+    }
+
 
     // git query command runner, returns empty string on failure
     gitQuery = { File dir, List<String> gitArgs ->
