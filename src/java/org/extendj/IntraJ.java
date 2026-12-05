@@ -314,6 +314,47 @@ public class IntraJ extends Frontend {
     // ------------------------------
     // Profiling:
 
+    /**
+     * Logs number of live instances and their total number of bytes as reported by the GC
+     *
+     * This triggers a full GC.
+     *
+     * @param prefixes Prefix ("org.extendj.ast") to filter by
+     */
+    static void logHeapHistogramFor(String ... prefixes) {
+        if (prefixes.length == 0) {
+            return;
+        }
+        try {
+            String gcHistogram = (String) java.lang.management.ManagementFactory.getPlatformMBeanServer().invoke(
+                new javax.management.ObjectName("com.sun.management:type=DiagnosticCommand"),
+                "gcClassHistogram", new Object[] { new String[0] }, new String[] { String[].class.getName() });
+            for (String line : gcHistogram.split("\n")) {
+                String[] f = line.trim().split("\\s+"); // "<rank>: <#instances> <#bytes> <class> [(<module>)]"
+                if (f.length >= 4) {
+                    boolean found = false;
+                    for (String prefix : prefixes) {
+                        if (f[3].startsWith(prefix)) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) {
+                        continue;
+                    }
+                    BenchReporter.RUN.log("heap-class", f[3] + "\t" + f[1] + "\t" + f[2]);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("class histogram failed: " + e);
+        }
+    }
+
+    static void logHeapHistogram() {
+        logHeapHistogramFor("org.extendj", "java.util");
+    }
+
+
     // Per benchmark iteration:
     static ResourceTracker.Full iterTracker = null;
     static ResourceTracker.FullState iterState = null;
@@ -553,18 +594,6 @@ public class IntraJ extends Frontend {
             report("JastAdd2", "version", ASTState.Config.version());
             report("JastAdd2-cfg", "options", Provenance.JASTADD2_JAR);
 
-            // System.out.println("IntraJ  \tversion    \t" + INTRAJ_VERSION);
-            // System.out.println("IntraJ  \ttracing    \t" + Provenance.TRACING);
-            // System.out.println("IntraJ  \t
-            // System.out.println("IntraJ  \tcommit     \t" + Provenance.INTRAJ_COMMIT);
-            // System.out.println("IntraJ  \tcommit-date\t" + Provenance.INTRAJ_COMMIT_DATE);
-            // System.out.println("IntraJ  \tlog-format\tlong"); // long log format
-            // System.out.println("ExtendJ \tcommit     \t" + Provenance.EXTENDJ_COMMIT);
-            // System.out.println("IntraCFG\tcommit     \t" + Provenance.INTRACFG_COMMIT);
-            // System.out.println("IntraJ  \tjar        \t" + Provenance.JASTADD2_JAR);
-            // System.out.println("JastAdd2\tsha256     \t" + Provenance.JASTADD2_JAR_SHA256);
-            // System.out.println("JastAdd2\toptions    \t" + Provenance.JASTADD2_OPTIONS);
-            // System.out.println("JastAdd2\tversion    \t" + ASTState.Config.version());
             for (java.util.Map.Entry<String, String> entry : ASTState.Config.all().entrySet()) {
                 report("JastAdd2-cfg", entry.getKey(), entry.getValue());
             }
@@ -724,7 +753,10 @@ public class IntraJ extends Frontend {
                 }
                 resetAnalysisCounters(true, false);
             }
+
+            // Program stats, after the last run:
             if (intraj != null) {
+                logHeapHistogram(); // triggers GC, hence running it after timing
                 printStats(intraj);
             }
             return 0;
