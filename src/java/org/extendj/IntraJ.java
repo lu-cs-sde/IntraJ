@@ -590,9 +590,9 @@ public class IntraJ extends Frontend {
             report("IntraCFG", "commit",    Provenance.INTRACFG_COMMIT);
 
             report("JastAdd2", "jar",     Provenance.JASTADD2_JAR);
-            report("JastAdd2", "sha256",  Provenance.JASTADD2_JAR);
+            report("JastAdd2", "sha256",  Provenance.JASTADD2_JAR_SHA256);
             report("JastAdd2", "version", ASTState.Config.version());
-            report("JastAdd2-cfg", "options", Provenance.JASTADD2_JAR);
+            report("JastAdd2-cfg", "options", Provenance.JASTADD2_OPTIONS);
 
             for (java.util.Map.Entry<String, String> entry : ASTState.Config.all().entrySet()) {
                 report("JastAdd2-cfg", entry.getKey(), entry.getValue());
